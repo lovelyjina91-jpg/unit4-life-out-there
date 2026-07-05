@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Unit 4 · Life Out There 🚀 영핏 인터랙티브 수업</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0b1026; --card: #151b3b; --card2: #1d2450;
+    --accent: #7c9eff; --accent2: #ffd166; --ok: #4cd58a; --no: #ff6b6b;
+    --text: #eef1ff; --sub: #9aa5d8;
+  }
+  body {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, #fff 50%, transparent 50%),
+      radial-gradient(1px 1px at 40% 70%, #fff 50%, transparent 50%),
+      radial-gradient(2px 2px at 60% 20%, #fffa 50%, transparent 50%),
+      radial-gradient(1px 1px at 80% 50%, #fff 50%, transparent 50%),
+      radial-gradient(1.5px 1.5px at 90% 80%, #fffa 50%, transparent 50%),
+      radial-gradient(1px 1px at 10% 85%, #fff 50%, transparent 50%),
+      radial-gradient(1.5px 1.5px at 30% 10%, #fff9 50%, transparent 50%),
+      radial-gradient(1px 1px at 70% 90%, #fff 50%, transparent 50%);
+  }
+  header { text-align: center; padding: 26px 16px 10px; }
+  header h1 { font-size: 1.9rem; letter-spacing: 0.5px; }
+  header h1 span { color: var(--accent2); }
+  header p { color: var(--sub); margin-top: 6px; font-size: 1rem; }
+  .points {
+    position: fixed; top: 14px; right: 16px; z-index: 50;
+    background: var(--card2); border: 1px solid #3a437e; border-radius: 999px;
+    padding: 8px 16px; font-weight: bold; font-size: 1.05rem; color: var(--accent2);
+    box-shadow: 0 2px 12px rgba(0,0,0,.4);
+  }
+  nav {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    padding: 14px 12px; position: sticky; top: 0; z-index: 40;
+    background: rgba(11,16,38,.92); backdrop-filter: blur(4px);
+  }
+  .tab {
+    border: 1.5px solid #3a437e; background: var(--card); color: var(--sub);
+    border-radius: 999px; padding: 9px 16px; font-size: 0.95rem; cursor: pointer;
+    font-weight: bold; font-family: inherit;
+  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #0b1026; }
+  main { max-width: 900px; margin: 0 auto; padding: 10px 16px; }
+  section { display: none; }
+  section.show { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+  .card {
+    background: var(--card); border: 1px solid #262e5e; border-radius: 18px;
+    padding: 24px 22px; margin-bottom: 18px; box-shadow: 0 4px 18px rgba(0,0,0,.3);
+  }
+  .card h2 { font-size: 1.35rem; margin-bottom: 4px; color: var(--accent2); }
+  .card .desc { color: var(--sub); font-size: 0.95rem; margin-bottom: 16px; }
+  .big { font-size: 1.2rem; line-height: 1.7; }
+  .choice-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
+  .choice {
+    flex: 1 1 160px; padding: 14px 16px; font-size: 1.1rem; font-weight: bold;
+    background: var(--card2); color: var(--text); border: 2px solid #3a437e;
+    border-radius: 12px; cursor: pointer; font-family: inherit; text-align: center;
+  }
+  .choice:hover { border-color: var(--accent); }
+  .choice.correct { background: #14432e; border-color: var(--ok); color: var(--ok); }
+  .choice.wrong { background: #4b1f24; border-color: var(--no); color: var(--no); }
+  .choice:disabled { cursor: default; opacity: .85; }
+  .qblock { margin-bottom: 22px; }
+  .qtext { font-size: 1.15rem; font-weight: bold; line-height: 1.6; margin-bottom: 8px; }
+  .feedback { min-height: 1.3em; font-size: 1rem; font-weight: bold; margin-top: 6px; }
+  .feedback.ok { color: var(--ok); }
+  .feedback.no { color: var(--no); }
+  .reveal-btn, .check-btn {
+    display: inline-block; margin-top: 10px; padding: 12px 22px; font-size: 1.02rem;
+    font-weight: bold; color: #0b1026; background: var(--accent2); border: none;
+    border-radius: 10px; cursor: pointer; font-family: inherit;
+  }
+  .check-btn { background: var(--accent); }
+  .reveal-box {
+    display: none; margin-top: 12px; background: var(--card2); border-left: 4px solid var(--accent2);
+    border-radius: 10px; padding: 14px 16px; font-size: 1.05rem; line-height: 1.7;
+  }
+  .reveal-box.show { display: block; }
+  /* flashcards */
+  .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .fc { perspective: 800px; cursor: pointer; height: 130px; }
+  .fc-inner { position: relative; width: 100%; height: 100%; transition: transform .45s; transform-style: preserve-3d; }
+  .fc.flip .fc-inner { transform: rotateY(180deg); }
+  .fc-face {
+    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 12px; text-align: center; border: 2px solid #3a437e;
+  }
+  .fc-front { background: var(--card2); font-size: 1.25rem; font-weight: bold; color: var(--accent); }
+  .fc-front small { color: var(--sub); font-weight: normal; font-size: .8rem; margin-top: 8px; }
+  .fc-back { background: #23306b; transform: rotateY(180deg); font-size: 0.92rem; line-height: 1.5; }
+  .fc-back b { color: var(--accent2); margin-bottom: 4px; font-size: 1rem; }
+  /* word chips + blanks */
+  .bank { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+  .chip {
+    padding: 10px 18px; border-radius: 999px; border: 2px solid var(--accent);
+    background: transparent; color: var(--accent); font-weight: bold; font-size: 1.05rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .chip:hover { background: var(--accent); color: #0b1026; }
+  .blank {
+    display: inline-block; min-width: 130px; border-bottom: 2.5px dashed var(--sub);
+    text-align: center; padding: 2px 8px; cursor: pointer; font-weight: bold; color: var(--accent2);
+  }
+  .blank.active { background: #2a356e; border-radius: 8px 8px 0 0; border-bottom-color: var(--accent2); }
+  .blank.ok { color: var(--ok); border-bottom-color: var(--ok); }
+  .blank.no { color: var(--no); border-bottom-color: var(--no); }
+  .fill-line { font-size: 1.15rem; line-height: 2.2; margin-bottom: 10px; }
+  /* true/false + checkbox list */
+  .tf-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tf-row .stmt { flex: 1 1 380px; font-size: 1.1rem; line-height: 1.6; }
+  .tf-btn {
+    width: 54px; height: 44px; border-radius: 10px; border: 2px solid #3a437e;
+    background: var(--card2); color: var(--text); font-weight: bold; font-size: 1.05rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .tf-btn.sel { border-color: var(--accent); background: var(--accent); color: #0b1026; }
+  .tf-btn.correct { border-color: var(--ok); background: #14432e; color: var(--ok); }
+  .tf-btn.wrong { border-color: var(--no); background: #4b1f24; color: var(--no); }
+  .rule {
+    background: linear-gradient(135deg, #3d3006, #57430a); border: 1px solid #8a6d1a;
+    border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; font-size: 1.08rem; line-height: 1.8;
+  }
+  .rule b { color: var(--accent2); }
+  .passage { font-size: 1.08rem; line-height: 1.9; }
+  .passage p { margin-bottom: 14px; }
+  .passage b { color: var(--accent); }
+  .timeline { margin: 18px 0 6px; }
+  .tl-item { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .tl-bar { height: 14px; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 7px; min-width: 6px; }
+  .tl-label { font-size: 0.98rem; white-space: nowrap; }
+  .tl-label b { color: var(--accent2); }
+  .foot-nav { display: flex; justify-content: space-between; margin-top: 6px; }
+  .foot-nav button {
+    padding: 12px 26px; border-radius: 12px; border: 2px solid var(--accent);
+    background: transparent; color: var(--accent); font-weight: bold; font-size: 1.05rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .foot-nav button:hover { background: var(--accent); color: #0b1026; }
+  .talk-bubble {
+    background: var(--card2); border-radius: 16px; padding: 14px 18px; margin-bottom: 10px;
+    font-size: 1.08rem; line-height: 1.6; border: 1px solid #3a437e;
+  }
+  .talk-bubble b { color: var(--accent2); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+  .col-box { background: var(--card2); border-radius: 12px; padding: 14px; }
+  .col-box h3 { font-size: 1rem; margin-bottom: 10px; }
+  .col-box.good h3 { color: var(--ok); }
+  .col-box.bad h3 { color: var(--no); }
+  .col-box li { margin-left: 18px; margin-bottom: 8px; line-height: 1.5; font-size: 0.98rem; }
+</style>
+</head>
+<body>
+
+<div class="points">⭐ <span id="points">0</span></div>
+
+<header>
+  <h1>Unit 4 · <span>Life Out There</span> 🚀</h1>
+  <p>영핏영어 인터랙티브 수업 · 지나티처</p>
+</header>
+
+<nav id="nav"></nav>
+
+<main id="main">
+
+<!-- ═══════════ 0. WARM-UP ═══════════ -->
+<section data-name="🌌 Warm-up">
+  <div class="card">
+    <h2>Look at the sky! 🌠</h2>
+    <p class="desc">사진 속 밤하늘을 상상하며 정답을 골라 보세요.</p>
+    <div class="qblock">
+      <div class="qtext">1. What do you see in the sky?</div>
+      <div class="choice-row" data-answer="stars">
+        <button class="choice">clouds</button>
+        <button class="choice">stars</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+    <div class="qblock">
+      <div class="qtext">2. What time of the day is it?</div>
+      <div class="choice-row" data-answer="the evening">
+        <button class="choice">the afternoon</button>
+        <button class="choice">the evening</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+    <div class="qblock">
+      <div class="qtext">3. Imagine you are there. What might you see and hear? 🗣️</div>
+      <button class="reveal-btn" onclick="toggleReveal(this)">예시 보기</button>
+      <div class="reveal-box big">
+        "I might see <b>shooting stars</b> and a <b>bright comet</b>. I might hear <b>the wind</b> — space itself is silent!"<br>
+        <span style="color:var(--sub)">→ 여러분은 무엇이 보이고 들릴 것 같나요? 돌아가며 말해 보세요.</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>In this unit, I will…</h2>
+    <ul class="big" style="margin-left:22px">
+      <li>talk about <b style="color:var(--accent)">space and space exploration</b></li>
+      <li>talk about different possibilities of <b style="color:var(--accent)">life in space</b></li>
+      <li>give my <b style="color:var(--accent)">opinions</b> about space</li>
+      <li>do <b style="color:var(--accent)">persuasive writing</b></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════ 1. VOCABULARY 1 ═══════════ -->
+<section data-name="🪐 Words 1">
+  <div class="card">
+    <h2>Vocabulary 1 · Space Words</h2>
+    <p class="desc">카드를 클릭하면 뜻이 나와요. 먼저 영어 뜻을 말해 본 다음 확인!</p>
+    <div class="fc-grid" id="fc-grid"></div>
+  </div>
+  <div class="card">
+    <h2>Quick Check ✅</h2>
+    <p class="desc">배운 단어로 문장을 완성하세요.</p>
+    <div class="qblock">
+      <div class="qtext">1. The Milky Way is our ______. It has about 100 billion stars.</div>
+      <div class="choice-row" data-answer="galaxy">
+        <button class="choice">galaxy</button>
+        <button class="choice">comet</button>
+        <button class="choice">atmosphere</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+    <div class="qblock">
+      <div class="qtext">2. Earth ______s the sun once a year.</div>
+      <div class="choice-row" data-answer="orbit">
+        <button class="choice">debate</button>
+        <button class="choice">orbit</button>
+        <button class="choice">journey</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+    <div class="qblock">
+      <div class="qtext">3. The ______ around Earth has oxygen to breathe.</div>
+      <div class="choice-row" data-answer="atmosphere">
+        <button class="choice">universe</button>
+        <button class="choice">data</button>
+        <button class="choice">atmosphere</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+    <div class="qblock">
+      <div class="qtext">4. Everything in space — all the galaxies together — is the ______.</div>
+      <div class="choice-row" data-answer="universe">
+        <button class="choice">solar system</button>
+        <button class="choice">universe</button>
+        <button class="choice">planet</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+    <div class="qblock">
+      <div class="qtext">5. A ______ is a cloud of rock, ice, and gas that orbits the sun.</div>
+      <div class="choice-row" data-answer="comet">
+        <button class="choice">comet</button>
+        <button class="choice">star</button>
+        <button class="choice">galaxy</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 2. SONG ═══════════ -->
+<section data-name="🎵 Song">
+  <div class="card">
+    <h2>Deep in Outer Space 🎵</h2>
+    <p class="desc">노래 가사의 빈칸을 채워 보세요. 빈칸을 먼저 클릭 → 아래 단어를 클릭!</p>
+    <div class="bank" id="song-bank"></div>
+    <div id="song-lines" class="fill-line" style="font-size:1.12rem">
+      Let's all take a <span class="blank" data-answer="journey"></span><br>
+      past the <span class="blank" data-answer="atmosphere"></span>,<br>
+      beyond our <span class="blank" data-answer="solar system"></span>,<br>
+      far away from here.<br><br>
+      We might find a new <span class="blank" data-answer="planet"></span>.<br>
+      We might find a new place.<br>
+      We might find things we've never seen<br>
+      deep in outer space. 🌌<br><br>
+      Somewhere in the <span class="blank" data-answer="universe"></span><br>
+      we might find a <span class="blank" data-answer="moon"></span><br>
+      where flowers grow. 🌸
+    </div>
+    <button class="check-btn" onclick="checkBlanks('song-lines', this)">정답 확인</button>
+    <div class="feedback" id="song-fb"></div>
+  </div>
+</section>
+
+<!-- ═══════════ 3. GRAMMAR 1 ═══════════ -->
+<section data-name="✏️ Grammar 1">
+  <div class="card">
+    <h2>Grammar 1 · May &amp; Might</h2>
+    <div class="rule">
+      확실하지 않지만 <b>가능성이 있을 때</b> → <b>may / might</b> + 동사원형<br>
+      · If a planet has an atmosphere, it <b>may</b> have life.<br>
+      · There <b>might</b> be life on other planets.<br>
+      · Yes, but it <b>may</b> be very simple life.
+    </div>
+  </div>
+  <div class="card">
+    <h2>A. Check the TRUE sentences ✔</h2>
+    <p class="desc">may/might를 올바르게 쓴 문장(사실에 맞는 문장)만 클릭해서 체크하세요.</p>
+    <div id="true-list">
+      <div class="tf-row" data-true="1"><button class="tf-btn">☐</button><div class="stmt">1. Some stars may have planets like Earth.</div></div>
+      <div class="tf-row" data-true="1"><button class="tf-btn">☐</button><div class="stmt">2. We may find extraterrestrials on a distant planet.</div></div>
+      <div class="tf-row" data-true="1"><button class="tf-btn">☐</button><div class="stmt">3. A meteor might hit Earth.</div></div>
+      <div class="tf-row" data-true="0"><button class="tf-btn">☐</button><div class="stmt">4. The Milky Way might be a galaxy.</div></div>
+      <div class="tf-row" data-true="0"><button class="tf-btn">☐</button><div class="stmt">5. Earth may have an atmosphere.</div></div>
+      <div class="tf-row" data-true="1"><button class="tf-btn">☐</button><div class="stmt">6. You may become an astronaut.</div></div>
+    </div>
+    <button class="check-btn" onclick="checkTrueList(this)">정답 확인</button>
+    <div class="feedback" id="true-fb"></div>
+    <div class="reveal-box" id="true-exp">
+      4번 · 5번은 <b>확실한 사실</b>이에요! 은하수는 은하<b>이고</b>(is), 지구는 대기가 <b>있어요</b>(has).<br>
+      확실한 사실에는 may/might를 쓰지 않아요. 🙅
+    </div>
+  </div>
+  <div class="card">
+    <h2>B. Complete the sentences</h2>
+    <p class="desc">빈칸을 클릭한 뒤, 알맞은 말을 클릭해서 채우세요. (각 단어는 한 번씩!)</p>
+    <div class="bank" id="g1-bank"></div>
+    <div id="g1-lines" class="fill-line">
+      1. There <span class="blank" data-answer="may be"></span> oxygen on planets in other galaxies.<br>
+      2. There <span class="blank" data-answer="is"></span> no oxygen on the moon.<br>
+      3. Extraterrestrials <span class="blank" data-answer="may live"></span> on other planets.<br>
+      4. Astronauts <span class="blank" data-answer="live"></span> on the space station for some time.<br>
+      5. There <span class="blank" data-answer="are"></span> other solar systems in the universe.<br>
+      6. One day, scientists <span class="blank" data-answer="may discover"></span> life on other planets.
+    </div>
+    <button class="check-btn" onclick="checkBlanks('g1-lines', this)">정답 확인</button>
+    <div class="feedback" id="g1-fb"></div>
+    <div class="reveal-box">
+      💡 <b>확실한 사실</b>(2, 4, 5) → is / live / are &nbsp;·&nbsp; <b>가능성</b>(1, 3, 6) → may be / may live / may discover
+    </div>
+  </div>
+  <div class="card">
+    <h2>C. Make your own sentences 🗣️</h2>
+    <p class="desc">주어진 단어로 may/might 문장을 만들어 말해 보세요. 그다음 예시를 확인!</p>
+    <div class="qblock"><div class="qtext">comet / lifetime</div>
+      <button class="reveal-btn" onclick="toggleReveal(this)">예시</button>
+      <div class="reveal-box">We <b>might see</b> a famous comet in our <b>lifetime</b>.</div></div>
+    <div class="qblock"><div class="qtext">universe / galaxies</div>
+      <button class="reveal-btn" onclick="toggleReveal(this)">예시</button>
+      <div class="reveal-box">The <b>universe may have</b> more <b>galaxies</b> than we can count.</div></div>
+    <div class="qblock"><div class="qtext">comet / our planet</div>
+      <button class="reveal-btn" onclick="toggleReveal(this)">예시</button>
+      <div class="reveal-box">A <b>comet might pass</b> near <b>our planet</b> one day.</div></div>
+    <div class="qblock"><div class="qtext">find / life</div>
+      <button class="reveal-btn" onclick="toggleReveal(this)">예시</button>
+      <div class="reveal-box">Scientists <b>may find life</b> on another planet.</div></div>
+    <div class="qblock"><div class="qtext">moon / one day</div>
+      <button class="reveal-btn" onclick="toggleReveal(this)">예시</button>
+      <div class="reveal-box">People <b>might live on the moon one day</b>.</div></div>
+  </div>
+</section>
+
+<!-- ═══════════ 4. VOCABULARY 2 ═══════════ -->
+<section data-name="🚀 Words 2">
+  <div class="card">
+    <h2>Vocabulary 2 · Space Travel</h2>
+    <p class="desc">rocket 🚀 · spacecraft 🛰️ · space station 👨‍🚀 · astronaut · search · communicate<br>빈칸을 클릭한 뒤 단어를 클릭해서 채우세요.</p>
+    <div class="bank" id="v2-bank"></div>
+    <div id="v2-lines" class="fill-line">
+      1. A powerful <span class="blank" data-answer="rocket"></span> is needed to send anything into space.<br>
+      2. People live and work on the <span class="blank" data-answer="space station"></span>. They perform experiments in space.<br>
+      3. Extraterrestrials probably would not speak English. It would be difficult to <span class="blank" data-answer="communicate"></span> with them.<br>
+      4. I saw a documentary about the <span class="blank" data-answer="search"></span> for life in other galaxies.<br>
+      5. Someday we may land a <span class="blank" data-answer="spacecraft"></span> on the moon again.<br>
+      6. Anyone who travels through space is an <span class="blank" data-answer="astronaut"></span>.
+    </div>
+    <button class="check-btn" onclick="checkBlanks('v2-lines', this)">정답 확인</button>
+    <div class="feedback" id="v2-fb"></div>
+    <div class="reveal-box">
+      🤖 <b>Curiosity</b> is a rover on Mars. It <b>searches</b> for signs of life in the rocks and <b>communicates</b> with computers on Earth!
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 5. GRAMMAR 2 ═══════════ -->
+<section data-name="✏️ Grammar 2">
+  <div class="card">
+    <h2>Grammar 2 · Indefinite Pronouns</h2>
+    <div class="rule">
+      <b>everyone</b> 모두 · <b>someone</b> 어떤 사람 · <b>anyone</b> 누구든/누구라도 · <b>no one</b> 아무도 (~않다)<br>
+      · Did <b>everyone</b> see that comet? &nbsp;· <b>Someone</b> will go to Mars one day.<br>
+      · Does <b>anyone</b> want to be an astronaut? &nbsp;· <b>No one</b> can see all the stars in the universe.
+    </div>
+  </div>
+  <div class="card">
+    <h2>Complete the paragraph</h2>
+    <p class="desc">빈칸을 클릭한 뒤 알맞은 대명사를 클릭하세요. (같은 단어를 여러 번 쓸 수 있어요!)</p>
+    <div class="bank" id="g2-bank"></div>
+    <div id="g2-lines" class="fill-line">
+      <span class="blank" data-answer="Everyone"></span> likes to debate about life on other planets.
+      <span class="blank" data-answer="No one"></span> knows for sure if there is life on other planets or not.
+      If <span class="blank" data-answer="someone"></span> tells you that they know, that person really doesn't know!
+      Are you <span class="blank" data-answer="someone"></span> who likes to debate?
+      I will debate about life in space with <span class="blank" data-answer="anyone"></span> who wants to.
+      <span class="blank" data-answer="No one"></span> knows the answer, but <span class="blank" data-answer="everyone"></span> has an opinion!
+    </div>
+    <button class="check-btn" onclick="checkBlanks('g2-lines', this)">정답 확인</button>
+    <div class="feedback" id="g2-fb"></div>
+  </div>
+  <div class="card">
+    <h2>Ask &amp; Answer 🗣️</h2>
+    <p class="desc">짝과 묻고 답해 보세요.</p>
+    <div class="talk-bubble">1. Does <b>anyone</b> in your family think there is life on other planets?</div>
+    <div class="talk-bubble">2. Name one thing <b>everyone</b> in your family does.</div>
+    <div class="talk-bubble">3. Name one thing <b>no one</b> in your family believes.</div>
+    <div class="talk-bubble">4. Name a funny habit <b>someone</b> in your family has.</div>
+  </div>
+</section>
+
+<!-- ═══════════ 6. READING ═══════════ -->
+<section data-name="📖 Reading">
+  <div class="card">
+    <h2>Listening for Life 📡</h2>
+    <p class="desc">함께 소리 내어 읽어 보세요.</p>
+    <div class="passage">
+      <p>If extraterrestrials live on other planets, we can't see them. Planets in other solar systems are <b>extremely far away</b>. But what if the extraterrestrials want to communicate with us? What if they are sending messages? This signal would travel through space. After many years, it might reach our solar system. We would need <b>special tools</b> to hear it.</p>
+      <p>Scientists at <b>SETI</b> (Search for Extraterrestrial Intelligence) have made a tool for listening. It uses <b>42 satellite dishes</b> that are connected together. Scientists plan to have 350 dishes one day. They point all the dishes <b>at the same place</b> in the sky. The dishes can hear very weak signals — they could even hear a cell phone on Jupiter! The dishes pick up noise from radios on Earth, too. Scientists must be careful to avoid this noise.</p>
+      <p>We have not heard from an extraterrestrial yet. But is it possible that they are listening to <b>us</b>? If they are, most could not have heard us yet. We have used radios for <b>less than 100 years</b>. In that time, our signal could only reach a small number of stars.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>How far does a signal travel? ✨</h2>
+    <p class="desc">지구에서 전파가 도착하는 데 걸리는 시간 (light years)</p>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-bar" style="width:3%"></div><div class="tl-label"><b>4.3</b> — Alpha Centauri (가장 가까운 별)</div></div>
+      <div class="tl-item"><div class="tl-bar" style="width:12%"></div><div class="tl-label"><b>431</b> — Polaris (북극성)</div></div>
+      <div class="tl-item"><div class="tl-bar" style="width:35%"></div><div class="tl-label"><b>27,000</b> — 우리 은하 중심</div></div>
+      <div class="tl-item"><div class="tl-bar" style="width:60%"></div><div class="tl-label"><b>2,480,000</b> — Andromeda (가장 가까운 은하)</div></div>
+      <div class="tl-item"><div class="tl-bar" style="width:95%"></div><div class="tl-label"><b>13,100,000,000</b> — 관측 가능한 우주의 끝</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>True or False? 🔍</h2>
+    <div id="tf-list">
+      <div class="tf-row" data-true="F">
+        <div class="stmt">1. Extraterrestrials have listened to our radio waves for over 100 years.</div>
+        <button class="tf-btn">T</button><button class="tf-btn">F</button>
+      </div>
+      <div class="tf-row" data-true="T">
+        <div class="stmt">2. SETI dishes listen for life by listening for radio signals.</div>
+        <button class="tf-btn">T</button><button class="tf-btn">F</button>
+      </div>
+      <div class="tf-row" data-true="F">
+        <div class="stmt">3. Scientists point the SETI dishes in many directions.</div>
+        <button class="tf-btn">T</button><button class="tf-btn">F</button>
+      </div>
+      <div class="tf-row" data-true="T">
+        <div class="stmt">4. Radio waves from Earth are a problem for SETI scientists.</div>
+        <button class="tf-btn">T</button><button class="tf-btn">F</button>
+      </div>
+    </div>
+    <div class="feedback" id="tf-fb"></div>
+    <div class="reveal-box" id="tf-exp">
+      1 → 인류가 전파를 쓴 지 <b>100년이 안 됐어요</b> (F) · 3 → 접시들은 <b>같은 곳</b>을 향해요 (F)
+    </div>
+  </div>
+  <div class="card">
+    <h2>Weird but True! 🤯</h2>
+    <p class="big">The first astronauts were <b style="color:var(--accent2)">fruit flies</b> 🪰 — launched on February 20, 1947!</p>
+  </div>
+</section>
+
+<!-- ═══════════ 7. TALK & WRITE ═══════════ -->
+<section data-name="💬 Talk & Write">
+  <div class="card">
+    <h2>Debate: Should we search for life? 🎤</h2>
+    <p class="desc">양쪽 의견을 읽고, 나의 입장을 정해 이유와 함께 말해 보세요.</p>
+    <div class="two-col">
+      <div class="col-box good">
+        <h3>👍 It's a GOOD idea because…</h3>
+        <ul>
+          <li>we can <b>learn many things</b> from extraterrestrials.</li>
+          <li>space technology gives us <b>new inventions</b> (smartphone cameras, clean water!).</li>
+          <li>it helps us see how <b>special</b> life on Earth is.</li>
+        </ul>
+      </div>
+      <div class="col-box bad">
+        <h3>👎 It's a BAD idea because…</h3>
+        <ul>
+          <li>it costs <b>a lot of money</b> — we have urgent problems on Earth.</li>
+          <li>how would we <b>communicate</b> with them?</li>
+          <li>contact might be <b>dangerous</b>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="talk-bubble" style="margin-top:14px">💬 "I think it's a good thing to search for life because we can learn many things from the extraterrestrials."<br>💬 "But how would we communicate with them?"</div>
+  </div>
+  <div class="card">
+    <h2>Persuasive Writing ✍️</h2>
+    <div class="rule">
+      설득하는 글쓰기: 내 의견 + <b>사실(facts)</b>로 뒷받침!<br>
+      유용한 표현 → <b>research shows…</b> / <b>according to experts…</b> / <b>the facts show that…</b>
+    </div>
+    <p class="big" style="margin-bottom:10px"><b>Write:</b> Do you think we should search for life in space? Take a position!</p>
+    <p class="desc">생각할 것: cost(비용) · usefulness(유용성) · urgent problems on Earth · advances in technology</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">글의 구조 보기</button>
+    <div class="reveal-box">
+      ① 내 의견 (I think / I believe…)<br>
+      ② 사실 1 + 예시 (The facts show that…)<br>
+      ③ 사실 2 + 예시 (According to experts…)<br>
+      ④ 마무리 의견 (That's why I believe…)
+    </div>
+  </div>
+  <div class="card">
+    <h2>Live Curious! 🔭</h2>
+    <div class="talk-bubble">"We finally have the tools and technology to answer this age-old question: <b>Are we alone?</b> Jupiter's moon <b>Europa</b> is a beautiful place to go and explore that question." — Kevin Hand, NASA 행성과학자</div>
+    <div class="big" style="margin-top:12px">
+      🗣️ Think · Pair · Share<br>
+      · How do you find answers to the things you want to know?<br>
+      · Do you search for answers even when it's difficult?<br>
+      · How do you feel when you finally find the answer?
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="foot-nav" style="max-width:900px;margin:0 auto;padding:0 16px">
+  <button id="prev-btn">← 이전</button>
+  <button id="next-btn">다음 →</button>
+</div>
+
+<script>
+"use strict";
+
+/* ═══ 탭 내비게이션 ═══ */
+var sections = Array.prototype.slice.call(document.querySelectorAll("section"));
+var nav = document.getElementById("nav");
+var currentIdx = 0;
+
+sections.forEach(function (sec, i) {
+  var b = document.createElement("button");
+  b.className = "tab";
+  b.textContent = sec.getAttribute("data-name");
+  b.addEventListener("click", function () { goTo(i); });
+  nav.appendChild(b);
+});
+
+function goTo(i) {
+  currentIdx = Math.max(0, Math.min(sections.length - 1, i));
+  sections.forEach(function (s, k) { s.classList.toggle("show", k === currentIdx); });
+  var tabs = nav.querySelectorAll(".tab");
+  tabs.forEach(function (t, k) { t.classList.toggle("active", k === currentIdx); });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.getElementById("prev-btn").addEventListener("click", function () { goTo(currentIdx - 1); });
+document.getElementById("next-btn").addEventListener("click", function () { goTo(currentIdx + 1); });
+goTo(0);
+
+/* ═══ 포인트 ═══ */
+var points = 0;
+function addPoint(n) {
+  points += n;
+  document.getElementById("points").textContent = points;
+}
+
+/* ═══ 객관식 (choice-row) ═══ */
+document.querySelectorAll(".choice-row").forEach(function (row) {
+  var answer = row.getAttribute("data-answer");
+  var fb = row.parentElement.querySelector(".feedback");
+  var done = false;
+  row.querySelectorAll(".choice").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (done) return;
+      var ok = btn.textContent.trim() === answer;
+      if (ok) {
+        done = true;
+        btn.classList.add("correct");
+        row.querySelectorAll(".choice").forEach(function (b) { b.disabled = true; });
+        if (fb) { fb.textContent = "🎉 Correct!"; fb.className = "feedback ok"; }
+        addPoint(1);
+      } else {
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        if (fb) { fb.textContent = "다시 생각해 볼까요? 🤔"; fb.className = "feedback no"; }
+      }
+    });
+  });
+});
+
+/* ═══ 플래시카드 ═══ */
+var VOCAB1 = [
+  { w: "planet", ko: "행성", def: "a large round object that moves around a star" },
+  { w: "orbit", ko: "궤도를 돌다", def: "to move around something in space" },
+  { w: "solar system", ko: "태양계", def: "a star and the planets that move around it" },
+  { w: "atmosphere", ko: "대기", def: "the gases around a planet" },
+  { w: "star", ko: "별", def: "a burning ball of gas, like the sun" },
+  { w: "galaxy", ko: "은하", def: "a huge group of stars and solar systems" },
+  { w: "universe", ko: "우주", def: "everything in space" },
+  { w: "comet", ko: "혜성", def: "a cloud of rock, ice, and gas that orbits the sun" },
+  { w: "journey", ko: "여정", def: "a long trip" },
+  { w: "data", ko: "자료", def: "information that scientists keep" },
+  { w: "extraterrestrial", ko: "외계 생명체", def: "a living thing from outside Earth" },
+  { w: "debate", ko: "토론(하다)", def: "to discuss with different opinions" }
+];
+var fcGrid = document.getElementById("fc-grid");
+VOCAB1.forEach(function (v) {
+  var d = document.createElement("div");
+  d.className = "fc";
+  d.innerHTML =
+    '<div class="fc-inner">' +
+      '<div class="fc-face fc-front">' + v.w + '<small>클릭해서 뜻 보기</small></div>' +
+      '<div class="fc-face fc-back"><b>' + v.ko + '</b>' + v.def + '</div>' +
+    '</div>';
+  d.addEventListener("click", function () { d.classList.toggle("flip"); });
+  fcGrid.appendChild(d);
+});
+
+/* ═══ 빈칸 채우기 공통 ═══ */
+var activeBlank = null;
+
+function setupFill(bankId, linesId, words) {
+  var bank = document.getElementById(bankId);
+  var lines = document.getElementById(linesId);
+  words.forEach(function (w) {
+    var c = document.createElement("button");
+    c.className = "chip";
+    c.textContent = w;
+    c.addEventListener("click", function () {
+      if (activeBlank && lines.contains(activeBlank)) {
+        activeBlank.textContent = w;
+        activeBlank.classList.remove("ok", "no", "active");
+        var next = findNextEmpty(lines);
+        setActive(next);
+      }
+    });
+    bank.appendChild(c);
+  });
+  lines.querySelectorAll(".blank").forEach(function (bl) {
+    bl.addEventListener("click", function () { setActive(bl); });
+  });
+}
+
+function setActive(bl) {
+  document.querySelectorAll(".blank.active").forEach(function (b) { b.classList.remove("active"); });
+  activeBlank = bl || null;
+  if (activeBlank) activeBlank.classList.add("active");
+}
+
+function findNextEmpty(lines) {
+  var blanks = lines.querySelectorAll(".blank");
+  for (var i = 0; i < blanks.length; i++) {
+    if (!blanks[i].textContent.trim()) return blanks[i];
+  }
+  return null;
+}
+
+function checkBlanks(linesId, btn) {
+  var lines = document.getElementById(linesId);
+  var blanks = lines.querySelectorAll(".blank");
+  var okCount = 0, filled = 0;
+  blanks.forEach(function (bl) {
+    var val = bl.textContent.trim();
+    if (!val) return;
+    filled++;
+    var ok = val.toLowerCase() === bl.getAttribute("data-answer").toLowerCase();
+    bl.classList.remove("ok", "no", "active");
+    bl.classList.add(ok ? "ok" : "no");
+    if (ok) okCount++;
+    else bl.textContent = "";
+  });
+  var fb = btn.parentElement.querySelector(".feedback");
+  if (filled < blanks.length) {
+    fb.textContent = "빈칸을 모두 채워 주세요! (" + filled + "/" + blanks.length + ")";
+    fb.className = "feedback no";
+    return;
+  }
+  if (okCount === blanks.length) {
+    fb.textContent = "🎉 Perfect! 전부 정답이에요!";
+    fb.className = "feedback ok";
+    if (!btn.dataset.scored) { btn.dataset.scored = "1"; addPoint(blanks.length); }
+    var box = btn.parentElement.querySelector(".reveal-box");
+    if (box) box.classList.add("show");
+  } else {
+    fb.textContent = okCount + " / " + blanks.length + " 정답! 빨간 빈칸을 다시 채워 보세요.";
+    fb.className = "feedback no";
+  }
+}
+
+setupFill("song-bank", "song-lines", ["journey", "atmosphere", "solar system", "planet", "universe", "moon"]);
+setupFill("g1-bank", "g1-lines", ["are", "may be", "is", "may discover", "live", "may live"]);
+setupFill("v2-bank", "v2-lines", ["rocket", "spacecraft", "space station", "astronaut", "search", "communicate"]);
+setupFill("g2-bank", "g2-lines", ["everyone", "someone", "anyone", "no one", "Everyone", "No one"]);
+
+/* ═══ Grammar 1-A: 참 문장 체크 ═══ */
+document.querySelectorAll("#true-list .tf-btn").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    if (btn.dataset.locked) return;
+    btn.classList.toggle("sel");
+    btn.textContent = btn.classList.contains("sel") ? "☑" : "☐";
+  });
+});
+
+function checkTrueList(checkBtn) {
+  var rows = document.querySelectorAll("#true-list .tf-row");
+  var allOk = true;
+  rows.forEach(function (row) {
+    var btn = row.querySelector(".tf-btn");
+    var shouldSel = row.getAttribute("data-true") === "1";
+    var isSel = btn.classList.contains("sel");
+    btn.dataset.locked = "1";
+    btn.classList.remove("sel");
+    if (isSel === shouldSel) {
+      btn.classList.add("correct");
+      btn.textContent = shouldSel ? "✔" : "—";
+    } else {
+      btn.classList.add("wrong");
+      btn.textContent = "✖";
+      allOk = false;
+    }
+  });
+  var fb = document.getElementById("true-fb");
+  if (allOk) {
+    fb.textContent = "🎉 Perfect! 참인 문장은 1, 2, 3, 6!";
+    fb.className = "feedback ok";
+    if (!checkBtn.dataset.scored) { checkBtn.dataset.scored = "1"; addPoint(3); }
+  } else {
+    fb.textContent = "정답: 1, 2, 3, 6번이 참이에요. 왜 4·5번은 아닐까요?";
+    fb.className = "feedback no";
+  }
+  document.getElementById("true-exp").classList.add("show");
+}
+
+/* ═══ Reading T/F ═══ */
+var tfAnswered = 0;
+document.querySelectorAll("#tf-list .tf-row").forEach(function (row) {
+  var answer = row.getAttribute("data-true");
+  var btns = row.querySelectorAll(".tf-btn");
+  var done = false;
+  btns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (done) return;
+      var ok = btn.textContent.trim() === answer;
+      if (ok) {
+        done = true;
+        btn.classList.add("correct");
+        btns.forEach(function (b) { if (b !== btn) b.disabled = true; });
+        addPoint(1);
+        tfAnswered++;
+        if (tfAnswered === 4) {
+          var fb = document.getElementById("tf-fb");
+          fb.textContent = "🎉 Reading 완료!";
+          fb.className = "feedback ok";
+          document.getElementById("tf-exp").classList.add("show");
+        }
+      } else {
+        btn.classList.add("wrong");
+        btn.disabled = true;
+      }
+    });
+  });
+});
+
+/* ═══ 예시 보기 토글 ═══ */
+function toggleReveal(btn) {
+  var box = btn.parentElement.querySelector(".reveal-box");
+  if (box) box.classList.toggle("show");
+}
+</script>
+</body>
+</html>
